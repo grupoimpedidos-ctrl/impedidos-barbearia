@@ -1,53 +1,470 @@
-html
-<html lang="pt-BR"><head><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#111315"><script src="/install-app.js" defer=""></script><style>.pwa-install{display:block;margin:12px auto;min-height:44px;padding:8px 14px;border:1px solid #69756c;border-radius:8px;background:#202722;color:#fff;font:inherit;cursor:pointer}.pwa-install[hidden]{display:none}.pwa-notification-status{display:block;flex-basis:100%;margin:4px 12px 10px;text-align:center;color:#f8fafc;font-weight:700;overflow-wrap:anywhere}.pwa-notification-status:empty{display:none}.pwa-instructions{max-width:calc(100vw - 32px);background:#202722;color:#fff;border:1px solid #69756c;border-radius:12px}@media(max-width:600px){main{min-width:0}img,video,canvas,dialog{max-width:100%;box-sizing:border-box}dialog{max-width:calc(100vw - 24px)}input,select,textarea{max-width:100%;box-sizing:border-box}}</style><script>window.withdrawalReportForm=function withdrawalReportForm(parent,add,{id,report,admin}){
- const form=add(parent,'form');
- add(form,'h4',admin?'Registrar compra já realizada com dinheiro do caixa':'Informar valores de compra já realizada');
- add(form,'p',admin?'Use para materiais de uso da loja. Confira o dinheiro retirado e o troco antes de lançar.':'Informe quanto pegou da gaveta, quanto gastou e quanto devolveu. A administração fará a conferência.');
- const fields={};
- for(const [key,label] of [['drawn','Valor retirado (R)'],['amount','Valorgasto(R)'],['returned','Valor devolvido (R$)']]){
-  const field=add(add(form,'label',label),'input');
-  Object.assign(field,{type:'number',step:'.01',min:key==='drawn'?'.01':'0',required:true});
-  if(Number.isFinite(report?.[key]))field.value=String(report[key]);
-  fields[key]=field;
- }
- let confirmed;
- const reason=add(add(form,'label','Detalhes da compra / conferência'),'textarea');reason.required=true;reason.maxLength=1000;
- reason.value=report?.reason||'';
- if(admin){
-  const label=add(form,'label','Conferi os valores e que a saída e o troco ainda não foram lançados separadamente.');
-  confirmed=add(label,'input');confirmed.type='checkbox';confirmed.required=true;
- }
- const submit=add(form,'button',admin?'Confirmar valores e registrar no caixa':'Enviar valores para conferência');
- const status=add(form,'p');status.setAttribute('role','status');
- form.onsubmit=async event=>{
-  event.preventDefault();submit.disabled=true;
-  const api=admin?'/admin/caixa/retiradas?pedido='+encodeURIComponent(id):'/api/equipe/solicitar-retirada';
-  try{
-   const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-    target:id,requestId:id,action:admin?'settle-operational':'report-values',reason:reason.value,confirmed:confirmed?.checked,
-    ...Object.fromEntries(Object.entries(fields).map(([key,field])=>[key,field.valueAsNumber]))
-   })});
-   if(!response.ok)throw Error((await response.json()).error);
-   status.textContent=admin?'Prestação registrada no caixa.':'Valores enviados. Aguardando conferência do ADM.';
-   for(const field of form.elements)field.disabled=true;
-   if(admin){
-    const origin=location.pathname.match(/^\/admin\/(ocorrencias|central-pendencias)\/auditoria\//);
-    if(origin)location.replace('/admin/ocorrencias?continuar=1');else location.assign(api);
-   }
-  }catch(error){status.textContent=error.message;submit.disabled=false;}
- };
-};</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111315"><title>Operação | Barbearia Impedidos</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#111315;color:#f4f5f4;font:16px system-ui,sans-serif}header{background:#191c1e;border-bottom:1px solid #323637}nav,main{max-width:1120px;margin:auto;padding:20px}nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav img{width:68px;height:58px;object-fit:contain;border-radius:8px}nav a{color:#baff59;margin-left:12px}h1{font-size:clamp(2rem,6vw,3.6rem);margin:22px 0 8px;line-height:1.06}p{color:#b9bfbb}h2{margin-top:0}.panel,.metric{background:#1d2123;border:1px solid #343a3b;border-radius:16px;padding:20px;margin:16px 0}.grid,#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.metric{margin:0}.metric strong{display:block;font-size:1.6rem;margin-top:8px}.actions{display:flex;flex-wrap:wrap;gap:8px}button,input,select,textarea{font:inherit;border-radius:8px;padding:10px 12px}button{border:1px solid #505954;background:#292e30;color:#fff;cursor:pointer}button.primary,button[aria-pressed=true]{background:#baff59;color:#152000;border-color:#baff59;font-weight:700}input,select,textarea{width:100%;color:#fff;background:#131617;border:1px solid #59615b}label{display:block;color:#e0e6df;font-size:.9rem}label input,label select,label textarea{margin-top:5px}form button{margin-top:16px}.table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:10px;border-bottom:1px solid #343a3b;white-space:nowrap}th{color:#baff59}.warn{color:#ffbc74}.hidden,[hidden]{display:none!important}small{color:#bcc4bc}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111315">
+  <title>Operação | Barbearia Impedidos</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+  <script src="/install-app.js" defer></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#111315;color:#f4f5f4;font:16px system-ui,sans-serif}
+    header{background:#191c1e;border-bottom:1px solid #323637}
+    nav,main{max-width:1120px;margin:auto;padding:20px}
+    nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    nav a{color:#baff59;margin-left:12px;text-decoration:none;font-weight:600}
+    h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:8px 0;line-height:1.1}
+    p{color:#b9bfbb}
+    h2,h3{margin-top:0}
+    .panel,.metric{background:#1d2123;border:1px solid #343a3b;border-radius:16px;padding:20px;margin:16px 0}
+    .grid,#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+    .metric{margin:0}
+    .metric strong{display:block;font-size:1.6rem;margin-top:8px;color:#baff59}
+    .metric small{display:block;margin-top:7px;color:#bcc4bc}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+    button,input,select,textarea{font:inherit;border-radius:8px;padding:10px 12px}
+    button{border:1px solid #505954;background:#292e30;color:#fff;cursor:pointer;transition:.15s}
+    button:hover{border-color:#baff59}
+    button.primary,button[aria-pressed=true]{background:#baff59;color:#152000;border-color:#baff59;font-weight:700}
+    button.danger{background:#3a1d1d;border-color:#7a3333;color:#ffb4b4}
+    input,select,textarea{width:100%;color:#fff;background:#131617;border:1px solid #59615b}
+    label{display:block;color:#e0e6df;font-size:.9rem;margin-bottom:10px}
+    label input,label select,label textarea{margin-top:5px}
+    form button{margin-top:8px}
+    .table{overflow:auto}
+    table{border-collapse:collapse;width:100%;text-align:left}
+    td,th{padding:10px;border-bottom:1px solid #343a3b;white-space:nowrap}
+    th{color:#baff59}
+    .warn{color:#ffbc74}
+    .ok{color:#baff59}
+    .hidden,[hidden]{display:none!important}
+    .badge{display:inline-block;border:1px solid #505954;border-radius:999px;padding:5px 12px;color:#baff59;font-size:.85rem;font-weight:700}
+    .management{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+    #menu.side{position:sticky;top:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:#191c1e;padding:12px;border:1px solid #343a3b;border-radius:16px}
+    #menu.side button{display:flex;align-items:center;min-height:38px;margin:0;padding:8px 12px;text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;font-size:12px;font-weight:600;text-transform:uppercase}
+    #menu.side button[aria-current=page]{background:#baff59;color:#152000;font-weight:700}
+    .actions button{min-height:54px;flex:1 1 180px;font-weight:700}
+    .actions button[data-kind='Abrir loja']{min-height:76px;background:#baff59;color:#152000;font-size:1.1rem}
+    .turnbar{position:sticky;top:0;background:#1d2123;padding:12px 16px;border-radius:12px;border:1px solid #343a3b;font-weight:700;z-index:10;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+    .brand-mark{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.1rem;color:#fff}
+    .brand-badge{width:42px;height:42px;border-radius:10px;background:#baff59;color:#152000;display:grid;place-items:center;font-weight:900;font-size:1.2rem}
+    .pwa-install{display:block;margin:12px auto;min-height:44px;padding:8px 14px;border:1px solid #69756c;border-radius:8px;background:#202722;color:#fff;font:inherit;cursor:pointer}
+    .pwa-install[hidden]{display:none}
+    body.light{background:#edf0eb;color:#172018}
+    body.light header,body.light .panel,body.light .metric,body.light #menu.side,body.light .turnbar{background:#fff;color:#172018;border-color:#cdd5cd}
+    body.light p,body.light small,body.light label{color:#435046}
+    body.light th,body.light .metric strong,body.light .badge,body.light nav a{color:#326018}
+    body.light #menu.side button{color:#172018}
+    body.light input,body.light select,body.light textarea{background:#f7faf5;color:#172018}
+    @media(max-width:760px){
+      .management{grid-template-columns:1fr;gap:12px}
+      #menu.side{position:static;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+      main,nav{padding:14px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="brand-mark">
+        <div class="brand-badge">IB</div>
+        <div>
+          <div>IMPEDIDOS BARBEARIA</div>
+          <small>Sistema de Gestão & Operação</small>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span id="storeStatusBadge" class="badge">Caixa Fechado</span>
+        <button type="button" id="toggleThemeBtn">Tema Claro/Escuro</button>
+      </div>
+    </nav>
+  </header>
 
-.management{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start}.side{position:sticky;top:16px;display:grid;gap:6px;background:#191c1e;padding:14px;border:1px solid #343a3b;border-radius:16px}.side button{text-align:left;background:transparent;border-color:transparent}.side button[aria-current=page]{background:#baff59;color:#152000;font-weight:700}.toolbar{margin-top:0;display:flex;align-items:end;gap:12px;flex-wrap:wrap}.toolbar label{flex:1;min-width:130px}.toolbar button{white-space:nowrap}.metric strong{color:#baff59}.metric small{display:block;margin-top:7px}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.summary article{border:1px solid #343a3b;border-radius:12px;padding:14px}.summary strong{display:block;font-size:1.3rem;margin-top:4px}.badge{display:inline-block;border:1px solid #505954;border-radius:999px;padding:5px 10px;color:#baff59}body.light{background:#edf0eb;color:#172018}body.light header,body.light .panel,body.light .metric,body.light .side{background:white;color:#172018;border-color:#cdd5cd}body.light p,body.light small,body.light label{color:#435046}body.light th,body.light .metric strong,body.light .badge,body.light nav a{color:#326018}body.light .side button{color:#172018}body.light input,body.light select,body.light textarea{background:#f7faf5;color:#172018} @media(max-width:730px){.management{grid-template-columns:1fr;gap:12px}.side{position:static;display:flex;overflow:auto}.side button{white-space:nowrap}main,nav{padding:14px}}
-.actions button{min-height:64px;flex:1 1 190px;font-weight:700}.actions button[data-kind='Abrir loja']{min-height:105px;background:#baff59;color:#152000;font-size:1.22rem}.turnbar{position:sticky;top:0;background:#1d2123;padding:12px 0;font-weight:700;z-index:1}body.light .turnbar{background:white}</style><style>
-body #menu.side{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:10px;min-width:0}
-body #menu.side img{margin:4px 8px 8px}
-body #menu.side :is(button,a){display:flex;align-items:center;min-height:36px;margin:0;padding:7px 10px;box-sizing:border-box;text-align:left;white-space:normal;overflow-wrap:anywhere;border:1px solid transparent;border-radius:8px;font-size:12px!important;line-height:1.25;font-weight:600;text-transform:uppercase;text-decoration:none}
-body #menu.side a{color:inherit;background:var(--paper);border-color:var(--line)}
-body #menu.side :is(button,a):hover{border-color:currentColor}
-body #menu.side :is(button,a):focus-visible{outline:2px solid currentColor;outline-offset:-3px}
-@media(max-width:760px){body #menu.side{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));overflow:visible}body #menu.side img{grid-column:1/-1}}
-</style>
-</head><body><header><nav><a class="brand-home" href="/admin" aria-label="Painel principal"><img class="brand-logo compact" src="data:image/webp;base64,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
+  <main>
+    <div class="turnbar">
+      <span id="turnStatusText">Status da Loja: Aguardando abertura do turno</span>
+      <span id="clockText">--:--</span>
+    </div>
+
+    <div class="management">
+      <aside id="menu" class="side" aria-label="Menu Principal">
+        <button type="button" data-tab="operacao" aria-current="page">Operação & Caixa</button>
+        <button type="button" data-tab="comandas">Comandas & Serviços</button>
+        <button type="button" data-tab="retiradas">Retiradas & Compras</button>
+        <button type="button" data-tab="colaboradores">Portal Colaborador</button>
+        <button type="button" data-tab="backup">Backup & Dados</button>
+      </aside>
+
+      <section id="contentArea">
+        <!-- ABA 1: OPERAÇÃO E CAIXA -->
+        <div id="tab-operacao" class="tab-view">
+          <div class="actions">
+            <button type="button" data-kind="Abrir loja" id="btnOpenStore">Abrir Loja / Turno</button>
+            <button type="button" id="btnQuickSale">+ Lançar Atendimento</button>
+            <button type="button" id="btnQuickExpense">- Registrar Saída / Compra</button>
+            <button type="button" class="danger" id="btnCloseStore">Fechar Caixa do Dia</button>
+          </div>
+
+          <div class="grid">
+            <article class="metric">
+              <span>Saldo Atual em Caixa</span>
+              <strong id="metricBalance">R$ 0,00</strong>
+              <small id="metricOpening">Fundo inicial: R$ 0,00</small>
+            </article>
+            <article class="metric">
+              <span>Faturamento do Turno</span>
+              <strong id="metricRevenue">R$ 0,00</strong>
+              <small id="metricCount">0 atendimentos</small>
+            </article>
+            <article class="metric">
+              <span>Saídas / Compras</span>
+              <strong id="metricExpenses" class="warn">R$ 0,00</strong>
+              <small>Despesas operacionais</small>
+            </article>
+          </div>
+
+          <div class="panel">
+            <h2>Movimentações Recentes</h2>
+            <div class="table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Tipo</th>
+                    <th>Descrição</th>
+                    <th>Profissional</th>
+                    <th>Pagamento</th>
+                    <th>Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="movementsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 2: COMANDAS E SERVIÇOS -->
+        <div id="tab-comandas" class="tab-view hidden">
+          <div class="panel">
+            <h2>Novo Atendimento / Comanda</h2>
+            <form id="serviceForm">
+              <div class="grid">
+                <label>Cliente
+                  <input type="text" id="srvClient" placeholder="Nome do cliente" required>
+                </label>
+                <label>Serviço / Produto
+                  <input type="text" id="srvDesc" placeholder="Ex: Corte + Barba" required>
+                </label>
+                <label>Barbeiro / Colaborador
+                  <select id="srvBarber"></select>
+                </label>
+                <label>Forma de Pagamento
+                  <select id="srvPay">
+                    <option value="Pix">Pix</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Cartão Débito">Cartão Débito</option>
+                    <option value="Cartão Crédito">Cartão Crédito</option>
+                  </select>
+                </label>
+                <label>Valor (R$)
+                  <input type="number" id="srvValue" step="0.01" min="0.01" placeholder="0,00" required>
+                </label>
+              </div>
+              <button type="submit" class="primary">Registrar no Caixa</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- ABA 3: RETIRADAS E COMPRAS -->
+        <div id="tab-retiradas" class="tab-view hidden">
+          <div class="panel">
+            <h2>Registrar Compra / Retirada com Dinheiro do Caixa</h2>
+            <p>Use para materiais de uso da loja. O sistema calcula automaticamente o gasto líquido.</p>
+            <form id="withdrawalForm">
+              <div class="grid">
+                <label>Valor retirado (R$)
+                  <input type="number" id="wdDrawn" step="0.01" min="0.01" required>
+                </label>
+                <label>Valor gasto (R$)
+                  <input type="number" id="wdAmount" step="0.01" min="0" required>
+                </label>
+                <label>Valor devolvido (R$)
+                  <input type="number" id="wdReturned" step="0.01" min="0" value="0" required>
+                </label>
+              </div>
+              <label>Detalhes da compra / conferência
+                <textarea id="wdReason" rows="2" maxlength="1000" placeholder="Ex: Compra de lâminas, café e produtos de limpeza" required></textarea>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input type="checkbox" id="wdConfirmed" style="width:auto;margin:0" required>
+                Conferi os valores e o troco devolvido à gaveta.
+              </label>
+              <button type="submit" class="primary">Confirmar e Registrar Saída</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- ABA 4: PORTAL DO COLABORADOR -->
+        <div id="tab-colaboradores" class="tab-view hidden">
+          <div class="panel">
+            <h2>Equipe & Comissões</h2>
+            <form id="barberForm" style="margin-bottom:20px">
+              <div class="grid">
+                <label>Nome do Barbeiro
+                  <input type="text" id="newBarberName" placeholder="Ex: João Silva" required>
+                </label>
+                <label>Comissão (%)
+                  <input type="number" id="newBarberComm" min="0" max="100" value="50" required>
+                </label>
+              </div>
+              <button type="submit" class="primary">Adicionar Colaborador</button>
+            </form>
+            <div class="table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Colaborador</th>
+                    <th>Comissão</th>
+                    <th>Atendimentos</th>
+                    <th>Total Gerado</th>
+                    <th>Repasse Estimado</th>
+                  </tr>
+                </thead>
+                <tbody id="barbersTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 5: BACKUP E RESTAURAÇÃO -->
+        <div id="tab-backup" class="tab-view hidden">
+          <div class="panel">
+            <h2>Backup e Restauração de Dados</h2>
+            <p>Importe o ficheiro <strong>barbearia-backup.json</strong> guardado no seu computador ou exporte uma cópia atualizada de segurança.</p>
+            <div class="actions">
+              <button type="button" class="primary" id="btnExportBackup">Baixar Backup (.json)</button>
+              <label style="margin:0;flex:1 1 220px">
+                <input type="file" id="importBackupFile" accept=".json,application/json">
+              </label>
+            </div>
+            <p id="backupStatus" class="ok" role="status"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'impedidos_barbearia_state_v1';
+    const defaultState = {
+      isOpen: false,
+      openingFloat: 0,
+      openedAt: null,
+      barbers: [
+        { id: 'b1', name: 'Barbeiro Principal', commission: 50 }
+      ],
+      movements: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId)?.classList.remove('hidden');
+      document.querySelectorAll('#menu button').forEach(btn => {
+        btn.setAttribute('aria-current', btn.dataset.tab === tabId ? 'page' : 'false');
+      });
+    }
+
+    document.querySelectorAll('#menu button').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btnQuickSale').addEventListener('click', () => switchTab('comandas'));
+    document.getElementById('btnQuickExpense').addEventListener('click', () => switchTab('retiradas'));
+
+    document.getElementById('toggleThemeBtn').addEventListener('click', () => {
+      document.body.classList.toggle('light');
+    });
+
+    document.getElementById('btnOpenStore').addEventListener('click', () => {
+      const val = prompt('Informe o valor do fundo de troco inicial em caixa (R$):', '100');
+      if (val === null) return;
+      const num = parseFloat(val.replace(',', '.')) || 0;
+      state.isOpen = true;
+      state.openingFloat = num;
+      state.openedAt = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      saveState();
+    });
+
+    document.getElementById('btnCloseStore').addEventListener('click', () => {
+      if (!confirm('Deseja encerrar o turno atual e fechar o caixa?')) return;
+      state.isOpen = false;
+      saveState();
+    });
+
+    document.getElementById('serviceForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const value = parseFloat(document.getElementById('srvValue').value);
+      const barberId = document.getElementById('srvBarber').value;
+      const barber = state.barbers.find(b => b.id === barberId) || { name: 'Geral' };
+      state.movements.unshift({
+        id: Date.now().toString(),
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        type: 'Entrada',
+        description: `${document.getElementById('srvClient').value} — ${document.getElementById('srvDesc').value}`,
+        barberId,
+        barberName: barber.name,
+        payment: document.getElementById('srvPay').value,
+        value
+      });
+      e.target.reset();
+      saveState();
+      switchTab('operacao');
+    });
+
+    document.getElementById('withdrawalForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const drawn = parseFloat(document.getElementById('wdDrawn').value) || 0;
+      const amount = parseFloat(document.getElementById('wdAmount').value) || 0;
+      const returned = parseFloat(document.getElementById('wdReturned').value) || 0;
+      const reason = document.getElementById('wdReason').value.trim();
+      state.movements.unshift({
+        id: Date.now().toString(),
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        type: 'Saída',
+        description: `${reason} (Retirado: ${formatBRL(drawn)} | Troco: ${formatBRL(returned)})`,
+        barberId: '',
+        barberName: 'Loja / Caixa',
+        payment: 'Dinheiro',
+        value: amount
+      });
+      e.target.reset();
+      saveState();
+      switchTab('operacao');
+    });
+
+    document.getElementById('barberForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.barbers.push({
+        id: 'b' + Date.now(),
+        name: document.getElementById('newBarberName').value.trim(),
+        commission: parseFloat(document.getElementById('newBarberComm').value) || 0
+      });
+      e.target.reset();
+      saveState();
+    });
+
+    document.getElementById('btnExportBackup').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `barbearia-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    });
+
+    document.getElementById('importBackupFile').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed.movements) || Array.isArray(parsed.barbers)) {
+          state = { ...structuredClone(defaultState), ...parsed };
+        } else {
+          // Suporte para formatos de backup legados
+          state.rawBackup = parsed;
+          if (Array.isArray(parsed.lancamentos)) state.movements = parsed.lancamentos;
+          if (Array.isArray(parsed.colaboradores)) state.barbers = parsed.colaboradores;
+        }
+        saveState();
+        document.getElementById('backupStatus').textContent = 'Backup restaurado com sucesso!';
+      } catch (err) {
+        document.getElementById('backupStatus').textContent = 'Erro ao ler o ficheiro JSON: ' + err.message;
+      }
+    });
+
+    function renderAll() {
+      const badge = document.getElementById('storeStatusBadge');
+      const turnText = document.getElementById('turnStatusText');
+      if (state.isOpen) {
+        badge.textContent = 'Caixa Aberto';
+        turnText.textContent = `Loja Aberta desde ${state.openedAt || '--:--'}`;
+      } else {
+        badge.textContent = 'Caixa Fechado';
+        turnText.textContent = 'Status da Loja: Aguardando abertura do turno';
+      }
+
+      const entries = state.movements.filter(m => m.type === 'Entrada');
+      const exits = state.movements.filter(m => m.type === 'Saída');
+      const revenue = entries.reduce((acc, m) => acc + Number(m.value || 0), 0);
+      const expenses = exits.reduce((acc, m) => acc + Number(m.value || 0), 0);
+      const balance = Number(state.openingFloat || 0) + revenue - expenses;
+
+      document.getElementById('metricBalance').textContent = formatBRL(balance);
+      document.getElementById('metricOpening').textContent = `Fundo inicial: ${formatBRL(state.openingFloat)}`;
+      document.getElementById('metricRevenue').textContent = formatBRL(revenue);
+      document.getElementById('metricCount').textContent = `${entries.length} atendimento(s)`;
+      document.getElementById('metricExpenses').textContent = formatBRL(expenses);
+
+      const tbody = document.getElementById('movementsTable');
+      tbody.innerHTML = state.movements.length
+        ? state.movements.map(m => `
+            <tr>
+              <td>${m.time || '-'}</td>
+              <td><span class="${m.type === 'Entrada' ? 'ok' : 'warn'}">${m.type}</span></td>
+              <td>${m.description}</td>
+              <td>${m.barberName || '-'}</td>
+              <td>${m.payment || '-'}</td>
+              <td><strong>${m.type === 'Saída' ? '- ' : '+ '}${formatBRL(m.value)}</strong></td>
+            </tr>`).join('')
+        : '<tr><td colspan="6">Nenhuma movimentação registada neste turno.</td></tr>';
+
+      const select = document.getElementById('srvBarber');
+      select.innerHTML = state.barbers.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+
+      const bTable = document.getElementById('barbersTable');
+      bTable.innerHTML = state.barbers.map(b => {
+        const bEntries = entries.filter(m => m.barberId === b.id);
+        const total = bEntries.reduce((acc, m) => acc + Number(m.value || 0), 0);
+        const cut = total * (Number(b.commission || 0) / 100);
+        return `
+          <tr>
+            <td><strong>${b.name}</strong></td>
+            <td>${b.commission}%</td>
+            <td>${bEntries.length}</td>
+            <td>${formatBRL(total)}</td>
+            <td class="ok"><strong>${formatBRL(cut)}</strong></td>
+          </tr>`;
+      }).join('');
+    }
+
+    setInterval(() => {
+      document.getElementById('clockText').textContent = new Date().toLocaleTimeString('pt-BR');
+    }, 1000);
+
+    renderAll();
+  </script>
+</body>
+</html>

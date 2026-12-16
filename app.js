@@ -1,6 +1,6 @@
 /**
  * SISTEMA BARBEARIA IMPEDIDOS - V2 (OFFLINE-FIRST)
- * Versão Consolidada e Segura
+ * Versão Consolidada, Segura e com Backup Corrigido
  */
 
 // --- ESTADO INICIAL E PERSISTÊNCIA ---
@@ -72,10 +72,8 @@ function registrarVenda(dados) {
             colaboradorId
         });
     } else {
-        // Se pago agora, entra no caixa e distribui
         state.caixa += lucroLiquidoLoja;
         state.fundoReserva += fundoReserva;
-        // A comissão do colaborador fica "pendente" para o fechamento dele
     }
 
     state.atendimentos.push(novaMovimentacao);
@@ -90,7 +88,6 @@ function quitarFiado(pendenciaId) {
     const pendencia = state.pendencias[index];
     const valorTotal = pendencia.valor;
     
-    // Distribuição no momento da quitação
     const comissao = valorTotal * 0.50;
     const reserva = valorTotal * 0.05;
     const loja = valorTotal - comissao - reserva;
@@ -98,7 +95,6 @@ function quitarFiado(pendenciaId) {
     state.caixa += loja;
     state.fundoReserva += reserva;
     
-    // Remove da lista de pendências
     state.pendencias.splice(index, 1);
     
     state.logs.push({
@@ -121,7 +117,7 @@ function adicionarProduto(nome, precoVenda, quantidade) {
     saveState();
 }
 
-// --- VIEW RENDERING (ADM & EQUIPE) ---
+// --- VIEW RENDERING ---
 function renderAll() {
     renderKPIs();
     renderListaEstoque();
@@ -172,7 +168,6 @@ function renderComissoes() {
     const container = document.getElementById('tabelaComissoes');
     if (!container) return;
 
-    // Lógica simplificada de cálculo por colaborador
     const resumo = {};
     state.atendimentos.forEach(a => {
         if (!resumo[a.colaboradorId]) resumo[a.colaboradorId] = 0;
@@ -192,15 +187,21 @@ function renderComissoes() {
     });
 }
 
-// --- BACKUP & RESTORE ---
+// --- BACKUP & RESTORE (CORRIGIDO) ---
 function exportarDados() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
-    const downloadAnchorNode = document.createElement('a');
-    downloadAnchorNode.setAttribute("href", dataStr);
-    downloadAnchorNode.setAttribute("download", `backup_barbearia_${new Date().toLocaleDateString()}.json`);
-    document.body.appendChild(downloadAnchorNode);
-    downloadAnchorNode.click();
-    downloadAnchorNode.remove();
+    try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", url);
+        downloadAnchorNode.setAttribute("download", `backup_barbearia_${new Date().toISOString().split('T')[0]}.json`);
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+        URL.revokeObjectURL(url);
+    } catch (e) {
+        alert("Erro ao gerar backup.");
+    }
 }
 
 function importarDados(event) {
@@ -210,32 +211,49 @@ function importarDados(event) {
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
-            const imported = JSON.parse(e.target.result);
-            if (imported.atendimentos && imported.estoque) {
-                state = imported;
+            const content = e.target.result;
+            if (!content) throw new Error("Arquivo vazio");
+            
+            const imported = JSON.parse(content);
+            
+            // Validação mínima da estrutura
+            if (typeof imported === 'object' && imported !== null) {
+                // Mesclar ou substituir o estado (substituição completa é mais segura para restauração)
+                state = { ...initialData, ...imported };
                 saveState();
-                alert("Dados importados com sucesso!");
+                alert("Backup restaurado com sucesso! O sistema será atualizado.");
+                location.reload(); // Recarrega para garantir que todos os componentes leiam o novo estado
+            } else {
+                throw new Error("Formato inválido");
             }
         } catch (err) {
-            alert("Erro ao ler arquivo de backup.");
+            console.error("Erro na importação:", err);
+            alert("Erro crítico: O arquivo selecionado não é um backup JSON válido da Barbearia.");
         }
     };
+    reader.onerror = function() {
+        alert("Erro ao ler o arquivo físico.");
+    };
     reader.readAsText(file);
+    // Limpa o input para permitir importar o mesmo arquivo novamente se necessário
+    event.target.value = '';
 }
 
 // --- INICIALIZAÇÃO ---
 document.addEventListener('DOMContentLoaded', () => {
     renderAll();
     
-    // Bind de eventos globais (exemplo)
+    // Bind robusto de eventos
     const btnBackup = document.getElementById('btnExportar');
-    if (btnBackup) btnBackup.onclick = exportarDados;
+    if (btnBackup) btnBackup.addEventListener('click', exportarDados);
     
     const inputImport = document.getElementById('inputImportar');
-    if (inputImport) inputImport.onchange = importarDados;
+    if (inputImport) inputImport.addEventListener('change', importarDados);
 });
 
-// Tornar funções acessíveis globalmente para os botões do HTML
+// Globais
 window.quitarFiado = quitarFiado;
 window.registrarVenda = registrarVenda;
 window.adicionarProduto = adicionarProduto;
+window.exportarDados = exportarDados;
+window.importarDados = importarDados;

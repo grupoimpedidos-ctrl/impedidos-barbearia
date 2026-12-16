@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Barbearia Impedidos - Operação & Gestão</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="stylesheet" href="style.css" />
@@ -232,102 +235,4 @@
       <div class="card">
         <div class="card-title">CADASTRAR SERVIÇO</div>
         <div class="form-row">
-          <div class="field"><label>Nome do Serviço</label><input type="text" id="cadSrvNome" placeholder="Ex: 01 - Corte Degradê" /></div>
-          <div class="field"><label>Valor (R$)</label><input type="number" id="cadSrvValor" step="0.01" /></div>
-        </div>
-        <button type="button" class="btn-pink" id="btnSalvarSrv">+ ADICIONAR SERVIÇO</button>
-      </div>
-    </section>
-
-    <!-- 8. CENTRAL DE PENDÊNCIAS & AUDITORIA -->
-    <section id="view-ocorrencias" class="view-section">
-      <div class="card">
-        <div class="card-title">NOVA PENDÊNCIA / SOLICITAÇÃO AO COLABORADOR</div>
-        <div class="form-row">
-          <div class="field"><label>Colaborador Destinatário</label><select id="pendColab"></select></div>
-          <div class="field">
-            <label>Assunto</label>
-            <select id="pendAssunto">
-              <option value="Esclarecimento de Caixa">Esclarecimento de Caixa</option>
-              <option value="Divergência de Estoque">Divergência de Estoque</option>
-              <option value="Autorização de Retirada (Teto)">Autorização de Retirada (Teto)</option>
-              <option value="Informativo / Ciência">Informativo / Ciência</option>
-            </select>
-          </div>
-          <div class="field"><label>Valor Envolvido (R$)</label><input type="number" id="pendValor" value="0" step="0.01" /></div>
-        </div>
-        <div class="field"><label>Título / Mensagem</label><textarea id="pendMsg" rows="2" placeholder="Descreva a pendência ou teto autorizado..."></textarea></div>
-        <button type="button" class="btn-pink" id="btnCriarPendencia">ENVIAR PENDÊNCIA AO COLABORADOR</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title">CENTRAL DE PENDÊNCIAS, GORJETAS & AUDITORIA</div>
-        <div id="listaPendenciasAdm" style="display:flex; flex-direction:column; gap:10px;"></div>
-      </div>
-    </section>
-
-    <!-- 9. CONTA CLIENTE (FIADO) -->
-    <section id="view-contacliente" class="view-section">
-      <div class="card">
-        <div class="card-title">CONTA CLIENTE (SALDOS PENDENTES)</div>
-        <div id="listaContaCliente" style="display:flex; flex-direction:column; gap:8px;"></div>
-      </div>
-    </section>
-
-    <!-- 10. BACKUP & CSV -->
-    <section id="view-exportacao" class="view-section">
-      <div class="card">
-        <div class="card-title">LINKS, EXPORTAÇÃO CSV E BACKUP JSON</div>
-        <div style="display:flex; flex-wrap:wrap; gap:10px;">
-          <button type="button" class="btn-pink" id="btnExportarJson">BAIXAR BACKUP COMPLETO (.JSON)</button>
-          <button type="button" class="btn-dark" id="btnExportarCsv">BAIXAR REGISTROS EM CSV</button>
-          <input type="file" id="inputImportarJson" accept=".json" style="max-width:300px;" />
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ==================== VISÃO PORTAL DA EQUIPE (PRINT 1) ==================== -->
-  <div id="modoEquipe" class="container hidden">
-    <div class="card">
-      <button type="button" class="accordion-btn" data-acc="accDiario">MEU DIÁRIO - PONTO E ANOTAÇÕES <span>▾</span></button>
-      <div id="accDiario" class="accordion-body">
-        <div class="form-row">
-          <div class="field"><label>Anotação / Ponto</label><input type="text" id="eqNota" placeholder="Ex: Entrada turno manhã, Vale transporte..." /></div>
-        </div>
-        <button type="button" class="btn-dark" style="margin-top:8px;" id="btnSalvarNotaEq">REGISTRAR NO DIÁRIO</button>
-      </div>
-
-      <button type="button" class="accordion-btn" data-acc="accRetirada">SOLICITAR RETIRADA DE CAIXA <span>▾</span></button>
-      <div id="accRetirada" class="accordion-body">
-        <div class="form-row">
-          <div class="field"><label>Motivo da Retirada</label><input type="text" id="eqRetMotivo" placeholder="Ex: Compra de insumos, Advance..." /></div>
-          <div class="field"><label>Valor Solicitado (R$)</label><input type="number" id="eqRetValor" step="0.01" /></div>
-        </div>
-        <button type="button" class="btn-pink" style="margin-top:8px;" id="btnSolicitarRetiradaEq">ENVIAR SOLICITAÇÃO AO ADM</button>
-      </div>
-
-      <button type="button" class="accordion-btn" data-acc="accPendenciasEq">MINHAS PENDÊNCIAS <span>▾</span></button>
-      <div id="accPendenciasEq" class="accordion-body">
-        <div id="listaPendenciasEquipe" style="display:flex; flex-direction:column; gap:8px;"></div>
-      </div>
-
-      <button type="button" class="accordion-btn" data-acc="accFinanceiroEq">MEU FINANCEIRO <span>▾</span></button>
-      <div id="accFinanceiroEq" class="accordion-body">
-        <div id="resumoFinanceiroEquipe"></div>
-      </div>
-
-      <button type="button" class="accordion-btn" data-acc="accSinucaEq">FICHAS DE SINUCA <span>▾</span></button>
-      <div id="accSinucaEq" class="accordion-body">
-        <div class="form-row">
-          <div class="field"><label>Quantidade de Fichas (R$ 1,98 cada)</label><input type="number" id="eqQtdSinuca" value="1" min="1" /></div>
-          <div class="field"><label>Pagamento</label><select id="eqPgtoSinuca"><option value="Dinheiro">Dinheiro</option><option value="Pix Ton">Pix Ton</option></select></div>
-        </div>
-        <button type="button" class="btn-amber" style="margin-top:8px;" id="btnLancarSinucaEq">LANÇAR FICHAS DE SINUCA</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+          <div class="field"><label>Nome do Serviço</label><input type="text"

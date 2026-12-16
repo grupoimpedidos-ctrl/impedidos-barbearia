@@ -1,6 +1,5 @@
 // ============================================================================
 // IMPEDIDOS BARBEARIA - SISTEMA COMPLETO DE GESTÃO & OPERAÇÃO (app.js)
-// 100% Alinhado ao index.html + Leitor Exato para barbearia-backup (1).json
 // ============================================================================
 
 if ('serviceWorker' in navigator) {
@@ -413,3 +412,96 @@ function atualizarValorComandaPreview() {
 
 function calcularComissaoColaborador(nomeColab) {
   var colab = state.colaboradores.find(function(c) { return c.nome === nomeColab; }) || { comissao: 50 };
+  var atendimentos = state.movimentacoes.filter(function(m) {
+    return m.barbeiro === nomeColab && Number(m.bruto) > 0 && String(m.tipo || '').indexOf('ABRIR') === -1;
+  });
+  var brutoServicos = atendimentos.reduce(function(s, m) {
+    return s + Number(m.valorServico !== undefined ? m.valorServico : 0);
+  }, 0);
+  var comissaoServicos = Number((brutoServicos * (Number(colab.comissao) / 100)).toFixed(2));
+
+  var vales = state.saidas
+    .filter(function(s) { return s.colaborador === nomeColab && String(s.categoria || '').indexOf('Adiantamento') !== -1; })
+    .reduce(function(s, v) { return s + Number(v.valor || 0); }, 0);
+
+  var consumos = state.saidas
+    .filter(function(s) { return s.colaborador === nomeColab && String(s.categoria || '').indexOf('Adiantamento') === -1; })
+    .reduce(function(s, v) { return s + Number(v.valor || 0); }, 0);
+
+  var liquidoReceber = Number((comissaoServicos - vales - consumos).toFixed(2));
+  return {
+    brutoServicos: brutoServicos,
+    comissaoServicos: comissaoServicos,
+    vales: vales,
+    consumos: consumos,
+    liquidoReceber: liquidoReceber,
+    pct: colab.comissao
+  };
+}
+
+function switchAdmView(viewId) {
+  document.querySelectorAll('.view-section').forEach(function(sec) { sec.classList.remove('active'); });
+  document.querySelectorAll('.menu-item').forEach(function(btn) { btn.classList.remove('active'); });
+  var target = $(viewId);
+  if (target) target.classList.add('active');
+  var btn = document.querySelector('.menu-item[data-view="' + viewId + '"]');
+  if (btn) btn.classList.add('active');
+}
+
+// ============================================================================
+// RENDERIZAÇÃO GERAL
+// ============================================================================
+function renderAll() {
+  try {
+    var stPill = $('topStatusLoja');
+    if (stPill) {
+      stPill.textContent = state.lojaAberta ? 'LOJA ABERTA' : 'LOJA FECHADA';
+      stPill.className = state.lojaAberta ? 'status-pill' : 'status-pill fechado';
+    }
+    setText('topResponsavel', 'OPERADOR: ' + String(state.operadorAtual || '').toUpperCase());
+
+    var pendAbertas = state.pendencias.filter(function(p) { return String(p.status || '').indexOf('RESOLVIDA') === -1; });
+    setText('topQtdPendencias', String(pendAbertas.length));
+
+    var colabOpts = state.colaboradores.map(function(c) {
+      return '<option value="' + c.nome + '">' + c.nome + '</option>';
+    }).join('');
+
+    ['cxOperador', 'saidaColaborador', 'cmdBarbeiro', 'comisColaborador', 'pendColab'].forEach(function(id) {
+      var el = $(id);
+      if (el) {
+        var prev = el.value;
+        el.innerHTML = colabOpts;
+        if (prev && state.colaboradores.some(function(c) { return c.nome === prev; })) el.value = prev;
+      }
+    });
+
+    var srvEl = $('cmdServico');
+    if (srvEl) {
+      var prevSrv = srvEl.value;
+      srvEl.innerHTML = state.servicos.map(function(s) {
+        return '<option value="' + s.id + '">' + s.nome + ' - ' + fmtMoney(s.valor) + '</option>';
+      }).join('');
+      if (prevSrv) srvEl.value = prevSrv;
+    }
+
+    var prodEl = $('cmdProduto');
+    if (prodEl) {
+      var prevProd = prodEl.value;
+      prodEl.innerHTML = state.produtos.map(function(p) {
+        return '<option value="' + p.id + '">' + p.nome + (Number(p.venda) > 0 ? ' (' + fmtMoney(p.venda) + ')' : '') + '</option>';
+      }).join('');
+      if (prevProd) prodEl.value = prevProd;
+    }
+
+    var entradas = state.movimentacoes.filter(function(m) {
+      return Number(m.bruto) > 0 && String(m.tipo || '').indexOf('ABRIR') === -1;
+    });
+    var totalVendas = entradas.reduce(function(s, m) { return s + Number(m.bruto || 0); }, 0);
+    var totalServicos = entradas.reduce(function(s, m) { return s + Number(m.valorServico || 0); }, 0);
+    var totalProdutos = entradas.reduce(function(s, m) { return s + Number(m.valorProduto || 0); }, 0);
+    var totalRetiradas = state.saidas.reduce(function(s, x) { return s + Number(x.valor || 0); }, 0);
+
+    var entradasDinheiro = entradas
+      .filter(function(m) { return String(m.pagamento || '') === 'Dinheiro'; })
+      .reduce(function(s, m) { return s

@@ -1,37 +1,36 @@
-/**
- * Barbearia Impedidos - Sistema de Gestão PWA
- * Versão: 3.0 (Correção Crítica de Backup/Restore)
- * Lógica: Offline-first com localStorage
- */
+/* 
+   BARBEARIA IMPEDIDOS - CORE ENGINE v4.0
+   Sistema Offline-First com Persistência LocalStorage
+*/
 
-// 1. ESTADO INICIAL
+// --- ESTADO INICIAL E GESTÃO DE DADOS ---
 const initialData = {
     caixa: 0,
     estoque: [],
     movimentacoes: [],
-    atendimentos: [],
-    colaboradores: [],
-    clientes: [],
-    pendencias: [],
-    config: { fundoReservaPerc: 0.05, comissaoPerc: 0.50 }
+    colaboradores: [
+        { id: 1, nome: "Colaborador 1", comissao: 50, saldo: 0 },
+        { id: 2, nome: "Colaborador 2", comissao: 50, saldo: 0 }
+    ],
+    config: {
+        fundoReservaPct: 5,
+        fundoReservaAcumulado: 0
+    },
+    contasClientes: [] // Estrutura para Fiados
 };
 
-// Carregar dados ou iniciar novo
 let db = JSON.parse(localStorage.getItem('impedidos_db')) || initialData;
 
-// 2. FUNÇÃO DE SALVAMENTO
 function saveDB() {
     localStorage.setItem('impedidos_db', JSON.stringify(db));
     renderAll();
 }
 
-// 3. GESTÃO DE BACKUP (CORREÇÃO SOLICITADA)
+// --- UTILITÁRIOS ---
+const formatCurrency = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
 
-/**
- * EXPORTAÇÃO (BAIXAR)
- * Gera um arquivo JSON para o usuário salvar localmente.
- */
-function exportarBackupJSON() {
+// --- FUNÇÕES DE BACKUP (CORRIGIDAS) ---
+window.exportarBackupJSON = function() {
     try {
         const dataStr = JSON.stringify(db, null, 2);
         const blob = new Blob([dataStr], { type: "application/json" });
@@ -39,100 +38,125 @@ function exportarBackupJSON() {
         
         const link = document.createElement('a');
         link.href = url;
-        const dataAtual = new Date().toISOString().split('T')[0];
-        link.download = `backup_barbearia_${dataAtual}.json`;
-        
+        link.download = `backup_impedidos_${new Date().toISOString().split('T')[0]}.json`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        
-        console.log("Backup gerado com sucesso.");
-    } catch (error) {
+    } catch (e) {
         alert("Erro ao gerar arquivo de backup.");
-        console.error(error);
     }
-}
+};
 
-/**
- * IMPORTAÇÃO (RESTAURAR)
- * Lê um arquivo selecionado e substitui os dados atuais.
- */
-function importarBackupJSON(event) {
+window.importarBackupJSON = function(event) {
     const file = event.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
-            const importedData = JSON.parse(e.target.result);
+            const imported = JSON.parse(e.target.result);
             
-            // Validação básica de estrutura
-            if (importedData && typeof importedData === 'object') {
-                // Mescla os dados para garantir que campos novos existam
-                db = { ...initialData, ...importedData };
-                localStorage.setItem('impedidos_db', JSON.stringify(db));
-                
-                alert("Dados restaurados com sucesso! O sistema será reiniciado.");
-                location.reload();
-            } else {
-                throw new Error("Formato inválido");
-            }
+            // Merge inteligente: preserva campos novos se o backup for antigo
+            db = { ...initialData, ...imported };
+            
+            localStorage.setItem('impedidos_db', JSON.stringify(db));
+            alert("Backup restaurado com sucesso!");
+            location.reload(); 
         } catch (err) {
-            alert("Erro: O arquivo selecionado não é um backup válido da Barbearia.");
-            console.error(err);
+            alert("Erro: Arquivo JSON inválido ou corrompido.");
         }
     };
     reader.readAsText(file);
-}
+};
 
-// 4. LÓGICA DE NEGÓCIO (RESUMO)
+// --- GESTÃO FINANCEIRA ---
+window.registrarVenda = function(valor, tipo, colaboradorId, fiado = false, clienteNome = "") {
+    if (valor <= 0) return alert("Valor inválido");
 
-function registrarVenda(item, valor, tipoPagamento, clienteId = null) {
-    // Segurança contra valores negativos
-    if (valor <= 0) return alert("Valor inválido.");
+    const valorLiquidoReserva = valor * (db.config.fundoReservaPct / 100);
+    const valorParaDividir = valor - valorLiquidoReserva;
+    const comissao = valorParaDividir * 0.5; // 50% padrão
 
-    const novaMov = {
-        id: Date.now(),
-        data: new Date().toISOString(),
-        descricao: item,
-        valor: parseFloat(valor),
-        tipo: tipoPagamento, // 'dinheiro', 'pix', 'cartao', 'fiado'
-        clienteId: clienteId
-    };
-
-    if (tipoPagamento === 'fiado') {
-        if (!clienteId) return alert("Selecione um cliente para fiado.");
-        db.pendencias.push({ ...novaMov, status: 'pendente' });
+    if (fiado) {
+        // Lógica de Fiado (Conta Cliente)
+        db.contasClientes.push({
+            cliente: clienteNome,
+            valor: valor,
+            data: new Date().toLocaleDateString(),
+            pago: false
+        });
+        db.movimentacoes.push({ 
+            tipo: 'VENDA_FIADO', 
+            valor, 
+            descricao: `Fiado: ${clienteNome}`, 
+            data: new Date().toISOString() 
+        });
     } else {
-        db.caixa += novaMov.valor;
+        // Venda em Dinheiro/Pix
+        db.caixa += valorParaDividir;
+        db.config.fundoReservaAcumulado += valorLiquidoReserva;
+        
+        db.movimentacoes.push({ 
+            tipo: 'RECEITA', 
+            valor: valorParaDividir, 
+            descricao: `Venda ${tipo}`, 
+            data: new Date().toISOString() 
+        });
     }
 
-    db.movimentacoes.push(novaMov);
+    // Atualiza saldo do colaborador (independente de ser fiado ou não, para controle)
+    const colab = db.colaboradores.find(c => c.id == colaboradorId);
+    if (colab) colab.saldo += comissao;
+
     saveDB();
-}
+};
 
-// 5. RENDERIZAÇÃO (EXEMPLO DE VINCULAÇÃO DE BOTÕES)
-
-function initApp() {
-    // Vincular botões de Backup
-    const btnBaixar = document.getElementById('btnBaixarBackup');
-    if (btnBaixar) {
-        btnBaixar.onclick = exportarBackupJSON;
+// --- GESTÃO DE ESTOQUE ---
+window.ajustarEstoque = function(produtoId, qtd) {
+    const prod = db.estoque.find(p => p.id === produtoId);
+    if (prod) {
+        if (prod.quantidade + qtd < 0) {
+            alert("Estoque insuficiente!");
+            return false;
+        }
+        prod.quantidade += qtd;
+        saveDB();
+        return true;
     }
+    return false;
+};
 
-    const inputImportar = document.getElementById('inputImportarBackup');
-    if (inputImportar) {
-        inputImportar.onchange = importarBackupJSON;
-    }
-
-    renderAll();
-}
-
+// --- RENDERIZAÇÃO ---
 function renderAll() {
-    // Aqui entram as funções de renderização de cada aba (Caixa, Estoque, etc.)
-    console.log("Interface atualizada.");
+    // Atualiza KPIs na tela
+    const elCaixa = document.getElementById('valorCaixa');
+    if (elCaixa) elCaixa.textContent = formatCurrency(db.caixa);
+
+    const elReserva = document.getElementById('valorReserva');
+    if (elReserva) elReserva.textContent = formatCurrency(db.config.fundoReservaAcumulado);
+
+    // Renderiza lista de movimentações (proteção contra XSS)
+    const lista = document.getElementById('listaMovimentacoes');
+    if (lista) {
+        lista.innerHTML = '';
+        db.movimentacoes.slice(-10).reverse().forEach(mov => {
+            const li = document.createElement('li');
+            li.className = 'mov-item';
+            li.textContent = `${new Date(mov.data).toLocaleTimeString()} - ${mov.descricao}: ${formatCurrency(mov.valor)}`;
+            lista.appendChild(li);
+        });
+    }
 }
 
-// Iniciar
-window.onload = initApp;
+// Inicialização
+window.onload = () => {
+    renderAll();
+    
+    // Bind dos botões de backup se existirem no HTML
+    const btnExport = document.getElementById('btnExportar');
+    if (btnExport) btnExport.onclick = exportarBackupJSON;
+
+    const inputImport = document.getElementById('fileImportar');
+    if (inputImport) inputImport.onchange = importarBackupJSON;
+};

@@ -20,7 +20,6 @@
       --glow-cyan: 0 0 12px rgba(0, 229, 255, 0.45);
       --glow-pink: 0 0 12px rgba(255, 0, 170, 0.45);
     }
-
     body.light-theme {
       --bg-main: #f0f4f8;
       --bg-panel: #ffffff;
@@ -31,266 +30,239 @@
       --glow-cyan: 0 2px 8px rgba(0, 180, 216, 0.2);
       --glow-pink: 0 2px 8px rgba(217, 4, 142, 0.2);
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 14px 24px; background: linear-gradient(90deg, #050816 0%, #0d132e 100%); border-bottom: 1px solid var(--neon-cyan); box-shadow: 0 2px 15px rgba(0, 229, 255, 0.15); gap: 16px; }
+    body.light-theme header { background: var(--bg-panel); }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--neon-pink); box-shadow: var(--glow-pink); }
+    .brand-text h1 { font-size: 1.35rem; letter-spacing: 1px; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+    .brand-text p { font-size: 0.82rem; color: var(--text-muted); }
+    .header-status { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .badge-status { padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; border: 1px solid var(--neon-pink); color: var(--neon-pink); box-shadow: var(--glow-pink); background: rgba(255, 0, 170, 0.08); }
+    .badge-status.aberto { border-color: var(--neon-cyan); color: var(--neon-cyan); box-shadow: var(--glow-cyan); background: rgba(0, 229, 255, 0.08); }
+    .btn-theme { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--neon-cyan); background: transparent; color: var(--text-main); cursor: pointer; font-size: 0.82rem; font-weight: 600; box-shadow: var(--glow-cyan); }
+    .status-info { font-size: 0.8rem; color: var(--text-muted); line-height: 1.3; }
+    .clock { font-family: monospace; font-size: 1.25rem; font-weight: 700; color: var(--neon-cyan); text-shadow: var(--glow-cyan); }
+    .app-container { display: flex; flex: 1; padding: 20px; gap: 20px; max-width: 1440px; width: 100%; margin: 0 auto; }
+    aside { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
+    .nav-btn { width: 100%; text-align: left; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-panel); color: var(--text-main); font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s; letter-spacing: 0.4px; }
+    .nav-btn:hover { border-color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+    .nav-btn.active { background: linear-gradient(90deg, rgba(0, 229, 255, 0.16), rgba(255, 0, 170, 0.16)); border-color: var(--neon-pink); box-shadow: var(--glow-pink); color: #ffffff; }
+    body.light-theme .nav-btn.active { color: var(--text-main); }
+    main { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+    .card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 20px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35); }
+    .card h2 { font-size: 1.05rem; margin-bottom: 16px; color: var(--neon-cyan); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .kpi-box { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px; }
+    .kpi-box span { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-box strong { font-size: 1.2rem; color: var(--neon-cyan); }
+    .kpi-box strong.pink { color: var(--neon-pink); }
+    .two-col { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+    @media (max-width: 960px) { .app-container { flex-direction: column; } aside { width: 100%; flex-direction: row; overflow-x: auto; } .nav-btn { white-space: nowrap; } .two-col { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-input); color: var(--text-main); font-size: 0.9rem; outline: none; }
+    input:focus, select:focus { border-color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+    .btn-primary { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--neon-pink); background: linear-gradient(90deg, rgba(255, 0, 170, 0.25), rgba(0, 229, 255, 0.2)); color: #fff; font-weight: 700; cursor: pointer; box-shadow: var(--glow-pink); }
+    body.light-theme .btn-primary { color: var(--text-main); }
+    .btn-cyan { padding: 10px 16px; border-radius: 8px; border: 1px solid var(--neon-cyan); background: rgba(0, 229, 255, 0.15); color: var(--text-main); font-weight: 700; cursor: pointer; box-shadow: var(--glow-cyan); }
+    .btn-sm { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--neon-cyan); background: transparent; color: var(--neon-cyan); cursor: pointer; font-size: 0.78rem; margin-right: 4px; }
+    .btn-sm.danger { border-color: var(--neon-pink); color: var(--neon-pink); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+    th { color: var(--text-muted); font-weight: 600; }
+    .tag { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: rgba(255, 170, 0, 0.15); color: #ffbe3d; border: 1px solid #ffbe3d; }
+    .tag.done { background: rgba(0, 229, 255, 0.15); color: var(--neon-cyan); border-color: var(--neon-cyan); }
+    .tab-section { display: none; }
+    .tab-section.active { display: flex; flex-direction: column; gap: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo.jpg" alt="Logo Impedidos Barbearia" onerror="this.style.display='none'" />
+      <div class="brand-text">
+        <h1>IMPEDIDOS BARBEARIA</h1>
+        <p>Sistema de Gestão & Operação</p>
+      </div>
+    </div>
+    <div class="header-status">
+      <div id="badgeCaixa" class="badge-status">Caixa Fechado</div>
+      <button class="btn-theme" onclick="toggleTheme()">Tema Claro/Escuro</button>
+      <div class="status-info">
+        <div><strong>Status da Loja:</strong> <span id="statusLojaTexto">Aguardando abertura de turno</span></div>
+        <div><strong>Operadores:</strong> <span id="qtdOperadores">0</span> cadastrados</div>
+      </div>
+      <div id="relogio" class="clock">00:00:00</div>
+    </div>
+  </header>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  <div class="app-container">
+    <aside>
+      <button class="nav-btn active" onclick="openTab('tab-comandas', this)">COMANDAS & SERVIÇOS</button>
+      <button class="nav-btn" onclick="openTab('tab-caixa', this)">OPERAÇÃO & CAIXA</button>
+      <button class="nav-btn" onclick="openTab('tab-retiradas', this)">RETIRADAS & COMPRAS</button>
+      <button class="nav-btn" onclick="openTab('tab-colaborador', this)">PORTAL COLABORADOR</button>
+      <button class="nav-btn" onclick="openTab('tab-backup', this)">BACKUP & DADOS</button>
+    </aside>
+
+    <main>
+      <section class="card">
+        <h2>Painel de Controle - Resumo do Turno</h2>
+        <div class="kpi-grid">
+          <div class="kpi-box"><span>Status do Caixa</span><strong id="kpiStatusCaixa" class="pink">Fechado</strong></div>
+          <div class="kpi-box"><span>Comandas Ativas</span><strong id="kpiComandasAtivas">0</strong></div>
+          <div class="kpi-box"><span>Faturamento Hoje</span><strong id="kpiFaturamento">R$ 0,00</strong></div>
+          <div class="kpi-box"><span>Saldo Líquido em Caixa</span><strong id="kpiSaldoCaixa">R$ 0,00</strong></div>
+        </div>
+      </section>
+
+      <section id="tab-comandas" class="tab-section active">
+        <div class="two-col">
+          <div class="card">
+            <h2>Nova Comanda / Atendimento</h2>
+            <div class="form-group"><label>Nome do Cliente</label><input type="text" id="cmdCliente" placeholder="Ex: João Silva" /></div>
+            <div class="form-group"><label>Selecione o Barbeiro</label><select id="cmdBarbeiro"></select></div>
+            <div class="form-group">
+              <label>Serviço</label>
+              <select id="cmdServico" onchange="preencherValorServico()">
+                <option value="Corte" data-preco="40">Corte - R$ 40,00</option>
+                <option value="Barba" data-preco="30">Barba - R$ 30,00</option>
+                <option value="Combo (Corte + Barba)" data-preco="65">Combo (Corte + Barba) - R$ 65,00</option>
+                <option value="Sobrancelha / Acabamento" data-preco="15">Sobrancelha / Acabamento - R$ 15,00</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Valor (R$)</label><input type="number" id="cmdValor" value="40" step="0.01" /></div>
+            <button class="btn-primary" onclick="abrirComanda()">+ Abrir Comanda</button>
+          </div>
+          <div class="card">
+            <h2>Comandas em Andamento & Concluídas</h2>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>#</th><th>Cliente</th><th>Barbeiro</th><th>Serviço</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead>
+                <tbody id="listaComandas"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-caixa" class="tab-section">
+        <div class="two-col">
+          <div class="card">
+            <h2>Controle de Turno</h2>
+            <div class="form-group"><label>Fundo de Troco / Saldo Inicial (R$)</label><input type="number" id="inputFundoTroco" placeholder="0.00" step="0.01" /></div>
+            <div style="display:flex; gap:10px; margin-top:12px;">
+              <button class="btn-cyan" style="flex:1;" onclick="abrirCaixa()">Abrir Caixa</button>
+              <button class="btn-primary" style="flex:1;" onclick="fecharCaixa()">Fechar Caixa</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Histórico de Turnos e Movimentações</h2>
+            <table>
+              <thead><tr><th>Data/Hora</th><th>Evento</th><th>Valor</th></tr></thead>
+              <tbody id="listaHistoricoCaixa"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-retiradas" class="tab-section">
+        <div class="two-col">
+          <div class="card">
+            <h2>Registrar Sangria / Compra</h2>
+            <div class="form-group"><label>Descrição</label><input type="text" id="retDesc" placeholder="Ex: Lâminas, Café, Vale..." /></div>
+            <div class="form-group">
+              <label>Tipo</label>
+              <select id="retTipo">
+                <option value="Sangria">Sangria</option>
+                <option value="Compra de Insumos">Compra de Insumos</option>
+                <option value="Vale Colaborador">Vale Colaborador</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Valor (R$)</label><input type="number" id="retValor" placeholder="0.00" step="0.01" /></div>
+            <button class="btn-primary" onclick="registrarRetirada()">Registrar Saída</button>
+          </div>
+          <div class="card">
+            <h2>Saídas Registradas</h2>
+            <table>
+              <thead><tr><th>Data/Hora</th><th>Tipo</th><th>Descrição</th><th>Valor</th><th>Ação</th></tr></thead>
+              <tbody id="listaRetiradas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-colaborador" class="tab-section">
+        <div class="two-col">
+          <div class="card">
+            <h2>Cadastrar Barbeiro / Operador</h2>
+            <div class="form-group"><label>Nome do Profissional</label><input type="text" id="barbNome" placeholder="Ex: Lucas Barber" /></div>
+            <div class="form-group"><label>Comissão (%)</label><input type="number" id="barbComissao" value="50" min="0" max="100" /></div>
+            <button class="btn-cyan" style="width:100%;" onclick="adicionarBarbeiro()">+ Adicionar Profissional</button>
+          </div>
+          <div class="card">
+            <h2>Desempenho e Comissões</h2>
+            <table>
+              <thead><tr><th>Barbeiro</th><th>Comissão (%)</th><th>Atendimentos</th><th>Total Gerado</th><th>A Receber</th><th>Ação</th></tr></thead>
+              <tbody id="listaBarbeiros"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-backup" class="tab-section">
+        <div class="card">
+          <h2>Backup e Restauração de Dados (.json)</h2>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">Exporte uma cópia de segurança dos seus dados ou importe um arquivo <strong>barbearia-backup.json</strong> salvo anteriormente.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+            <button class="btn-cyan" onclick="baixarBackup()">Baixar Backup (.json)</button>
+            <input type="file" id="arquivoBackup" accept=".json" onchange="restaurarBackup(event)" style="max-width:340px;" />
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'impedidos_barbearia_v1';
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      caixaAberto: false,
+      fundoTroco: 0,
+      barbeiros: [{ id: 1, nome: 'Barbeiro Principal', comissao: 50 }],
+      comandas: [],
+      retiradas: [],
+      historicoCaixa: []
+    };
+
+    function salvar() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); renderizarTudo(); }
+    function formatarMoeda(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+    function agora() { return new Date().toLocaleString('pt-BR'); }
+
+    setInterval(() => { document.getElementById('relogio').textContent = new Date().toLocaleTimeString('pt-BR'); }, 1000);
+    function toggleTheme() { document.body.classList.toggle('light-theme'); }
+
+    function openTab(tabId, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
     }
 
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      transition: background 0.3s, color 0.3s;
+    function abrirCaixa() {
+      if (db.caixaAberto) return alert('O caixa já está aberto.');
+      const valor = parseFloat(document.getElementById('inputFundoTroco').value) || 0;
+      db.caixaAberto = true;
+      db.fundoTroco = valor;
+      db.historicoCaixa.unshift({ data: agora(), evento: 'Abertura de Turno', valor });
+      salvar();
     }
 
-    /* TOPBAR */
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 24px;
-      background: linear-gradient(90deg, #050816 0%, #0d132e 100%);
-      border-bottom: 1px solid var(--neon-cyan);
-      box-shadow: 0 2px 15px rgba(0, 229, 255, 0.15);
-      gap: 16px;
-    }
-
-    body.light-theme header {
-      background: var(--bg-panel);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand img {
-      width: 58px;
-      height: 58px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1.5px solid var(--neon-pink);
-      box-shadow: var(--glow-pink);
-    }
-
-    .brand-text h1 {
-      font-size: 1.35rem;
-      letter-spacing: 1px;
-      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-weight: 800;
-    }
-
-    .brand-text p {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .header-status {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .badge-status {
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border: 1px solid var(--neon-pink);
-      color: var(--neon-pink);
-      box-shadow: var(--glow-pink);
-      background: rgba(255, 0, 170, 0.08);
-    }
-
-    .badge-status.aberto {
-      border-color: var(--neon-cyan);
-      color: var(--neon-cyan);
-      box-shadow: var(--glow-cyan);
-      background: rgba(0, 229, 255, 0.08);
-    }
-
-    .btn-theme {
-      padding: 7px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--neon-cyan);
-      background: transparent;
-      color: var(--text-main);
-      cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 600;
-      box-shadow: var(--glow-cyan);
-    }
-
-    .status-info {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      line-height: 1.3;
-    }
-
-    .clock {
-      font-family: monospace;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--neon-cyan);
-      text-shadow: var(--glow-cyan);
-    }
-
-    /* LAYOUT PRINCIPAL */
-    .app-container {
-      display: flex;
-      flex: 1;
-      padding: 20px;
-      gap: 20px;
-      max-width: 1440px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    /* MENU LATERAL */
-    aside {
-      width: 240px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .nav-btn {
-      width: 100%;
-      text-align: left;
-      padding: 14px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-panel);
-      color: var(--text-main);
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-      letter-spacing: 0.4px;
-    }
-
-    .nav-btn:hover {
-      border-color: var(--neon-cyan);
-      box-shadow: var(--glow-cyan);
-    }
-
-    .nav-btn.active {
-      background: linear-gradient(90deg, rgba(0, 229, 255, 0.16), rgba(255, 0, 170, 0.16));
-      border-color: var(--neon-pink);
-      box-shadow: var(--glow-pink);
-      color: #ffffff;
-    }
-
-    body.light-theme .nav-btn.active {
-      color: var(--text-main);
-    }
-
-    /* CONTEÚDO */
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-    }
-
-    .card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 16px;
-      color: var(--neon-cyan);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* RESUMO KPIs */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-    }
-
-    .kpi-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 14px;
-    }
-
-    .kpi-box span {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .kpi-box strong {
-      font-size: 1.2rem;
-      color: var(--neon-cyan);
-    }
-
-    .kpi-box strong.pink {
-      color: var(--neon-pink);
-    }
-
-    /* GRIDS INTERNOS */
-    .two-col {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 960px) {
-      .app-container { flex-direction: column; }
-      aside { width: 100%; flex-direction: row; overflow-x: auto; }
-      .nav-btn { white-space: nowrap; }
-      .two-col { grid-template-columns: 1fr; }
-    }
-
-    /* FORMULÁRIOS E BOTÕES */
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--neon-cyan);
-      box-shadow: var(--glow-cyan);
-    }
-
-    .btn
+    function fecharCaixa() {
+      if (!db.caixaAberto) return alert('O caixa já está fechado.');
+      const faturamento = db.comandas.filter(c => c.status === 'Concluído').reduce((s, c) => s + c.valor, 0);
+      const saidas = db.retiradas.reduce((s, r) => s + r.valor, 0);
+      const saldoFinal = db.fundoTroco + faturamento - saidas;
+      db.caixaAberto = false;
+      db.historicoCaixa.unshift({ data: agora(), evento: 'Fechamento de Turno', valor: saldoFinal

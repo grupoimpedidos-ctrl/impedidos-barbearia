@@ -3,266 +3,331 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Impedidos Barbearia - Sistema de Gestão & Operação</title>
-  <link rel="manifest" href="manifest.json" />
+  <title>Barbearia Impedidos - Operação & Gestão</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
-  <meta name="theme-color" content="#060919" />
-  <style>
-    :root {
-      --bg-main: #060919;
-      --bg-panel: #0c1229;
-      --bg-input: #111936;
-      --text-main: #f0f4ff;
-      --text-muted: #8b9bb4;
-      --neon-cyan: #00e5ff;
-      --neon-pink: #ff00aa;
-      --border-subtle: rgba(0, 229, 255, 0.25);
-      --glow-cyan: 0 0 12px rgba(0, 229, 255, 0.45);
-      --glow-pink: 0 0 12px rgba(255, 0, 170, 0.45);
-    }
-    body.light-theme {
-      --bg-main: #f0f4f8;
-      --bg-panel: #ffffff;
-      --bg-input: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --border-subtle: rgba(0, 150, 199, 0.35);
-      --glow-cyan: 0 2px 8px rgba(0, 180, 216, 0.2);
-      --glow-pink: 0 2px 8px rgba(217, 4, 142, 0.2);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { background-color: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
-    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 14px 24px; background: linear-gradient(90deg, #050816 0%, #0d132e 100%); border-bottom: 1px solid var(--neon-cyan); box-shadow: 0 2px 15px rgba(0, 229, 255, 0.15); gap: 16px; }
-    body.light-theme header { background: var(--bg-panel); }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .brand img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--neon-pink); box-shadow: var(--glow-pink); }
-    .brand-text h1 { font-size: 1.35rem; letter-spacing: 1px; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
-    .brand-text p { font-size: 0.82rem; color: var(--text-muted); }
-    .header-status { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-    .badge-status { padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; border: 1px solid var(--neon-pink); color: var(--neon-pink); box-shadow: var(--glow-pink); background: rgba(255, 0, 170, 0.08); }
-    .badge-status.aberto { border-color: var(--neon-cyan); color: var(--neon-cyan); box-shadow: var(--glow-cyan); background: rgba(0, 229, 255, 0.08); }
-    .btn-theme { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--neon-cyan); background: transparent; color: var(--text-main); cursor: pointer; font-size: 0.82rem; font-weight: 600; box-shadow: var(--glow-cyan); }
-    .status-info { font-size: 0.8rem; color: var(--text-muted); line-height: 1.3; }
-    .clock { font-family: monospace; font-size: 1.25rem; font-weight: 700; color: var(--neon-cyan); text-shadow: var(--glow-cyan); }
-    .app-container { display: flex; flex: 1; padding: 20px; gap: 20px; max-width: 1440px; width: 100%; margin: 0 auto; }
-    aside { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
-    .nav-btn { width: 100%; text-align: left; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-panel); color: var(--text-main); font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s; letter-spacing: 0.4px; }
-    .nav-btn:hover { border-color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
-    .nav-btn.active { background: linear-gradient(90deg, rgba(0, 229, 255, 0.16), rgba(255, 0, 170, 0.16)); border-color: var(--neon-pink); box-shadow: var(--glow-pink); color: #ffffff; }
-    body.light-theme .nav-btn.active { color: var(--text-main); }
-    main { flex: 1; display: flex; flex-direction: column; gap: 20px; }
-    .card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 20px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35); }
-    .card h2 { font-size: 1.05rem; margin-bottom: 16px; color: var(--neon-cyan); }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-    .kpi-box { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px; }
-    .kpi-box span { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
-    .kpi-box strong { font-size: 1.2rem; color: var(--neon-cyan); }
-    .kpi-box strong.pink { color: var(--neon-pink); }
-    .two-col { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
-    @media (max-width: 960px) { .app-container { flex-direction: column; } aside { width: 100%; flex-direction: row; overflow-x: auto; } .nav-btn { white-space: nowrap; } .two-col { grid-template-columns: 1fr; } }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; }
-    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-input); color: var(--text-main); font-size: 0.9rem; outline: none; }
-    input:focus, select:focus { border-color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
-    .btn-primary { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--neon-pink); background: linear-gradient(90deg, rgba(255, 0, 170, 0.25), rgba(0, 229, 255, 0.2)); color: #fff; font-weight: 700; cursor: pointer; box-shadow: var(--glow-pink); }
-    body.light-theme .btn-primary { color: var(--text-main); }
-    .btn-cyan { padding: 10px 16px; border-radius: 8px; border: 1px solid var(--neon-cyan); background: rgba(0, 229, 255, 0.15); color: var(--text-main); font-weight: 700; cursor: pointer; box-shadow: var(--glow-cyan); }
-    .btn-sm { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--neon-cyan); background: transparent; color: var(--neon-cyan); cursor: pointer; font-size: 0.78rem; margin-right: 4px; }
-    .btn-sm.danger { border-color: var(--neon-pink); color: var(--neon-pink); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
-    th { color: var(--text-muted); font-weight: 600; }
-    .tag { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: rgba(255, 170, 0, 0.15); color: #ffbe3d; border: 1px solid #ffbe3d; }
-    .tag.done { background: rgba(0, 229, 255, 0.15); color: var(--neon-cyan); border-color: var(--neon-cyan); }
-    .tab-section { display: none; }
-    .tab-section.active { display: flex; flex-direction: column; gap: 20px; }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img src="logo.jpg" alt="Logo Impedidos Barbearia" onerror="this.style.display='none'" />
-      <div class="brand-text">
-        <h1>IMPEDIDOS BARBEARIA</h1>
-        <p>Sistema de Gestão & Operação</p>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <img src="logo.jpg" alt="Logo" class="topbar-logo" onerror="this.style.display='none'" />
+      <div>
+        <strong style="font-size:0.9rem; letter-spacing:0.5px;">IMPEDIDOS BARBEARIA</strong>
+        <div style="display:flex; gap:6px; align-items:center; margin-top:2px;">
+          <span id="topStatusLoja" class="status-pill fechado">LOJA FECHADA</span>
+          <span id="topResponsavel" style="font-size:0.72rem; color:var(--text-muted);">OPERADOR: NENHUM</span>
+        </div>
       </div>
     </div>
-    <div class="header-status">
-      <div id="badgeCaixa" class="badge-status">Caixa Fechado</div>
-      <button class="btn-theme" onclick="toggleTheme()">Tema Claro/Escuro</button>
-      <div class="status-info">
-        <div><strong>Status da Loja:</strong> <span id="statusLojaTexto">Aguardando abertura de turno</span></div>
-        <div><strong>Operadores:</strong> <span id="qtdOperadores">0</span> cadastrados</div>
-      </div>
-      <div id="relogio" class="clock">00:00:00</div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <button type="button" class="btn-top" id="btnToggleMenu">☰ MENU</button>
+      <button type="button" class="btn-pendencias" id="btnTopPendencias">🔔 <span id="topQtdPendencias">0</span> PENDÊNCIAS</button>
+      <button type="button" class="btn-top" id="btnAlternarPerfil">MODO EQUIPE</button>
+      <button type="button" class="btn-top" id="btnTema">TEMA CLARO</button>
     </div>
   </header>
 
-  <div class="app-container">
-    <aside>
-      <button class="nav-btn active" onclick="openTab('tab-comandas', this)">COMANDAS & SERVIÇOS</button>
-      <button class="nav-btn" onclick="openTab('tab-caixa', this)">OPERAÇÃO & CAIXA</button>
-      <button class="nav-btn" onclick="openTab('tab-retiradas', this)">RETIRADAS & COMPRAS</button>
-      <button class="nav-btn" onclick="openTab('tab-colaborador', this)">PORTAL COLABORADOR</button>
-      <button class="nav-btn" onclick="openTab('tab-backup', this)">BACKUP & DADOS</button>
-    </aside>
+  <!-- ==================== VISÃO GESTÃO (ADM) ==================== -->
+  <div id="modoAdm" class="container">
+    <div class="card" id="painelMenuAdm">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div class="card-title">CONTROLE DA BARBEARIA</div>
+          <div class="card-sub">CAIXA, ESTOQUE, SINUCA E ATENDIMENTOS EM UM SÓ LUGAR.</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-pink" id="btnAtalhoComanda">+ NOVA COMANDA</button>
+          <button type="button" class="btn-dark" id="btnAtalhoCaixa">GERENCIAR CAIXA</button>
+        </div>
+      </div>
 
-    <main>
-      <section class="card">
-        <h2>Painel de Controle - Resumo do Turno</h2>
+      <div class="menu-grid" id="menuAdmGrid">
+        <button type="button" class="menu-item active" data-view="view-visao">VISÃO GERAL</button>
+        <button type="button" class="menu-item" data-view="view-caixa">CAIXA</button>
+        <button type="button" class="menu-item" data-view="view-estoque">ESTOQUE</button>
+        <button type="button" class="menu-item" data-view="view-atendimentos">ATENDIMENTOS</button>
+        <button type="button" class="menu-item" data-view="view-comissoes">COMISSÕES</button>
+        <button type="button" class="menu-item" data-view="view-relatorios">RELATÓRIOS / DRE</button>
+        <button type="button" class="menu-item" data-view="view-cadastros">CADASTROS</button>
+        <button type="button" class="menu-item" data-view="view-ocorrencias">PENDÊNCIAS & AUDITORIA</button>
+        <button type="button" class="menu-item" data-view="view-contacliente">CONTA CLIENTE</button>
+        <button type="button" class="menu-item" data-view="view-exportacao">BACKUP & CSV</button>
+      </div>
+    </div>
+
+    <!-- 1. VISÃO GERAL -->
+    <section id="view-visao" class="view-section active">
+      <div class="kpi-grid">
+        <div class="kpi-box"><small>Vendas Registradas</small><div class="val" id="admVendasTotal">R$ 0,00</div></div>
+        <div class="kpi-box"><small>Serviços</small><div class="val" id="admServicosTotal">R$ 0,00</div></div>
+        <div class="kpi-box"><small>Conveniência & Sinuca</small><div class="val" id="admProdutosTotal">R$ 0,00</div></div>
+        <div class="kpi-box"><small>Retiradas / Saídas</small><div class="val red" id="admRetiradasTotal">R$ 0,00</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">SITUAÇÃO DA OPERAÇÃO & SALDOS POR CONTA</div>
         <div class="kpi-grid">
-          <div class="kpi-box"><span>Status do Caixa</span><strong id="kpiStatusCaixa" class="pink">Fechado</strong></div>
-          <div class="kpi-box"><span>Comandas Ativas</span><strong id="kpiComandasAtivas">0</strong></div>
-          <div class="kpi-box"><span>Faturamento Hoje</span><strong id="kpiFaturamento">R$ 0,00</strong></div>
-          <div class="kpi-box"><span>Saldo Líquido em Caixa</span><strong id="kpiSaldoCaixa">R$ 0,00</strong></div>
+          <div class="kpi-box"><small>Dinheiro em Gaveta</small><div class="val" id="saldoGaveta">R$ 0,00</div></div>
+          <div class="kpi-box"><small>Pix (Líquido)</small><div class="val blue" id="saldoPix">R$ 0,00</div></div>
+          <div class="kpi-box"><small>Banco Ton (Líquido)</small><div class="val blue" id="saldoTon">R$ 0,00</div></div>
+          <div class="kpi-box"><small>Mercado Pago (Líquido)</small><div class="val blue" id="saldoMp">R$ 0,00</div></div>
         </div>
-      </section>
+      </div>
 
-      <section id="tab-comandas" class="tab-section active">
-        <div class="two-col">
-          <div class="card">
-            <h2>Nova Comanda / Atendimento</h2>
-            <div class="form-group"><label>Nome do Cliente</label><input type="text" id="cmdCliente" placeholder="Ex: João Silva" /></div>
-            <div class="form-group"><label>Selecione o Barbeiro</label><select id="cmdBarbeiro"></select></div>
-            <div class="form-group">
-              <label>Serviço</label>
-              <select id="cmdServico" onchange="preencherValorServico()">
-                <option value="Corte" data-preco="40">Corte - R$ 40,00</option>
-                <option value="Barba" data-preco="30">Barba - R$ 30,00</option>
-                <option value="Combo (Corte + Barba)" data-preco="65">Combo (Corte + Barba) - R$ 65,00</option>
-                <option value="Sobrancelha / Acabamento" data-preco="15">Sobrancelha / Acabamento - R$ 15,00</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Valor (R$)</label><input type="number" id="cmdValor" value="40" step="0.01" /></div>
-            <button class="btn-primary" onclick="abrirComanda()">+ Abrir Comanda</button>
-          </div>
-          <div class="card">
-            <h2>Comandas em Andamento & Concluídas</h2>
-            <div style="overflow-x:auto;">
-              <table>
-                <thead><tr><th>#</th><th>Cliente</th><th>Barbeiro</th><th>Serviço</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead>
-                <tbody id="listaComandas"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
+      <div class="card">
+        <div class="card-title">HISTÓRICO DE LANÇAMENTOS RECENTES</div>
+        <div id="listaMovimentacoes" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
 
-      <section id="tab-caixa" class="tab-section">
-        <div class="two-col">
-          <div class="card">
-            <h2>Controle de Turno</h2>
-            <div class="form-group"><label>Fundo de Troco / Saldo Inicial (R$)</label><input type="number" id="inputFundoTroco" placeholder="0.00" step="0.01" /></div>
-            <div style="display:flex; gap:10px; margin-top:12px;">
-              <button class="btn-cyan" style="flex:1;" onclick="abrirCaixa()">Abrir Caixa</button>
-              <button class="btn-primary" style="flex:1;" onclick="fecharCaixa()">Fechar Caixa</button>
-            </div>
-          </div>
-          <div class="card">
-            <h2>Histórico de Turnos e Movimentações</h2>
-            <table>
-              <thead><tr><th>Data/Hora</th><th>Evento</th><th>Valor</th></tr></thead>
-              <tbody id="listaHistoricoCaixa"></tbody>
-            </table>
-          </div>
+    <!-- 2. CAIXA -->
+    <section id="view-caixa" class="view-section">
+      <div class="card">
+        <div class="card-title">ABERTURA / PASSAGEM / FECHAMENTO DE CAIXA</div>
+        <div class="form-row">
+          <div class="field"><label>Responsável / Operador</label><select id="cxOperador"></select></div>
+          <div class="field"><label>Fundo de Troco (R$)</label><input type="number" id="cxTroco" value="150" step="0.01" /></div>
+          <div class="field"><label>Contador Fichas Sinuca (Abertura)</label><input type="number" id="cxSinucaIni" value="0" /></div>
         </div>
-      </section>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn-pink" id="btnAbrirLoja">ABRIR LOJA / CAIXA</button>
+          <button type="button" class="btn-dark" id="btnPassarCaixa">PASSAR CAIXA / TROCAR RESPONSÁVEL</button>
+          <button type="button" class="btn-amber" id="btnFecharLoja">FECHAR CAIXA</button>
+        </div>
+      </div>
 
-      <section id="tab-retiradas" class="tab-section">
-        <div class="two-col">
-          <div class="card">
-            <h2>Registrar Sangria / Compra</h2>
-            <div class="form-group"><label>Descrição</label><input type="text" id="retDesc" placeholder="Ex: Lâminas, Café, Vale..." /></div>
-            <div class="form-group">
-              <label>Tipo</label>
-              <select id="retTipo">
-                <option value="Sangria">Sangria</option>
-                <option value="Compra de Insumos">Compra de Insumos</option>
-                <option value="Vale Colaborador">Vale Colaborador</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Valor (R$)</label><input type="number" id="retValor" placeholder="0.00" step="0.01" /></div>
-            <button class="btn-primary" onclick="registrarRetirada()">Registrar Saída</button>
-          </div>
-          <div class="card">
-            <h2>Saídas Registradas</h2>
-            <table>
-              <thead><tr><th>Data/Hora</th><th>Tipo</th><th>Descrição</th><th>Valor</th><th>Ação</th></tr></thead>
-              <tbody id="listaRetiradas"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      <div class="card">
+        <div class="card-title">CONFERÊNCIA DE ESTOQUE NA ABERTURA / FECHAMENTO</div>
+        <div class="card-sub">Informe a contagem física para detectar divergências automaticamente</div>
+        <div id="gridConferenciaEstoque" class="form-row"></div>
+        <button type="button" class="btn-dark" id="btnSalvarConferencia">REGISTRAR CONFERÊNCIA DE ESTOQUE</button>
+      </div>
 
-      <section id="tab-colaborador" class="tab-section">
-        <div class="two-col">
-          <div class="card">
-            <h2>Cadastrar Barbeiro / Operador</h2>
-            <div class="form-group"><label>Nome do Profissional</label><input type="text" id="barbNome" placeholder="Ex: Lucas Barber" /></div>
-            <div class="form-group"><label>Comissão (%)</label><input type="number" id="barbComissao" value="50" min="0" max="100" /></div>
-            <button class="btn-cyan" style="width:100%;" onclick="adicionarBarbeiro()">+ Adicionar Profissional</button>
+      <div class="card">
+        <div class="card-title">LANÇAR SAÍDA / RETIRADA DE CAIXA</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Categoria de Saída</label>
+            <select id="saidaCategoria">
+              <option value="Adiantamento / Vale Colaborador">Adiantamento / Vale Colaborador</option>
+              <option value="Uber / Transporte Colaborador">Uber / Transporte Colaborador</option>
+              <option value="Compra de Reposição / Insumo Urgente">Compra de Reposição / Insumo Urgente</option>
+              <option value="Manutenção / Conserto da Loja">Manutenção / Conserto da Loja</option>
+              <option value="Sangria / Recolhimento para Cofre ou Banco">Sangria / Recolhimento para Cofre ou Banco</option>
+              <option value="Outras Despesas Operacionais">Outras Despesas Operacionais</option>
+            </select>
           </div>
-          <div class="card">
-            <h2>Desempenho e Comissões</h2>
-            <table>
-              <thead><tr><th>Barbeiro</th><th>Comissão (%)</th><th>Atendimentos</th><th>Total Gerado</th><th>A Receber</th><th>Ação</th></tr></thead>
-              <tbody id="listaBarbeiros"></tbody>
-            </table>
-          </div>
+          <div class="field"><label>Colaborador (se Vale/Uber)</label><select id="saidaColaborador"></select></div>
+          <div class="field"><label>Descrição</label><input type="text" id="saidaDesc" placeholder="Ex: Papel higiênico, Vale..." /></div>
+          <div class="field"><label>Valor (R$)</label><input type="number" id="saidaValor" step="0.01" /></div>
         </div>
-      </section>
+        <button type="button" class="btn-pink" id="btnLancarSaida">- LANÇAR SAÍDA DE CAIXA</button>
+      </div>
+    </section>
 
-      <section id="tab-backup" class="tab-section">
-        <div class="card">
-          <h2>Backup e Restauração de Dados (.json)</h2>
-          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">Exporte uma cópia de segurança dos seus dados ou importe um arquivo <strong>barbearia-backup.json</strong> salvo anteriormente.</p>
-          <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
-            <button class="btn-cyan" onclick="baixarBackup()">Baixar Backup (.json)</button>
-            <input type="file" id="arquivoBackup" accept=".json" onchange="restaurarBackup(event)" style="max-width:340px;" />
+    <!-- 3. ESTOQUE -->
+    <section id="view-estoque" class="view-section">
+      <div class="kpi-grid">
+        <div class="kpi-box"><small>Valor Conhecido em Estoque</small><div class="val" id="estValorTotal">R$ 0,00</div></div>
+        <div class="kpi-box"><small>Reposição Estimada até Mínimo</small><div class="val blue" id="estReposicao">R$ 0,00</div></div>
+        <div class="kpi-box"><small>Perdas e Faltas</small><div class="val red" id="estPerdas">R$ 0,00</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">CADASTRAR / REPOR PRODUTO NO ESTOQUE</div>
+        <div class="form-row">
+          <div class="field"><label>Nome do Produto</label><input type="text" id="prodNome" placeholder="Ex: Cerveja Brahma Chopp 269 ml" /></div>
+          <div class="field"><label>Custo Unitário (R$)</label><input type="number" id="prodCusto" step="0.01" /></div>
+          <div class="field"><label>Preço Venda (R$)</label><input type="number" id="prodVenda" step="0.01" /></div>
+          <div class="field"><label>Qtd Atual</label><input type="number" id="prodQtd" value="10" /></div>
+          <div class="field"><label>Qtd Mínima</label><input type="number" id="prodMin" value="5" /></div>
+        </div>
+        <button type="button" class="btn-pink" id="btnAddProduto">+ SALVAR PRODUTO</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">PRODUTOS EM ESTOQUE</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Produto</th><th>Custo</th><th>Venda</th><th>Atual</th><th>Mínimo</th><th>Ações</th></tr></thead>
+            <tbody id="tabelaEstoque"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ATENDIMENTOS & NOVA COMANDA -->
+    <section id="view-atendimentos" class="view-section">
+      <div class="card">
+        <div class="card-title">REGISTRAR ATENDIMENTO / COMANDA / SINUCA</div>
+        <div class="form-row">
+          <div class="field"><label>Cliente</label><input type="text" id="cmdCliente" placeholder="Nome do cliente" /></div>
+          <div class="field"><label>Barbeiro</label><select id="cmdBarbeiro"></select></div>
+          <div class="field"><label>Serviço</label><select id="cmdServico"></select></div>
+          <div class="field"><label>Produto / Conveniência / Sinuca</label><select id="cmdProduto"></select></div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Forma de Pagamento</label>
+            <select id="cmdPagamento">
+              <option value="Dinheiro" data-taxa="0">Dinheiro (Taxa 0%)</option>
+              <option value="Pix Ton" data-taxa="0.49">Pix Ton (Taxa 0,49%)</option>
+              <option value="Pix MP" data-taxa="0.49">Pix MP (Taxa 0,49%)</option>
+              <option value="Débito Ton" data-taxa="1.99">Débito Ton (Taxa 1,99%)</option>
+              <option value="Crédito Ton" data-taxa="4.86">Crédito Ton (Taxa 4,86%)</option>
+              <option value="Conta Cliente (Fiado)" data-taxa="0">Conta Cliente / Pagar Depois</option>
+            </select>
+          </div>
+          <div class="field"><label>Valor da Comanda (R$)</label><input type="number" id="cmdValorComanda" step="0.01" /></div>
+          <div class="field"><label>Valor Real Pago pelo Cliente (R$)</label><input type="number" id="cmdValorPago" step="0.01" placeholder="Se maior, gera gorjeta/crédito" /></div>
+        </div>
+        <button type="button" class="btn-amber" id="btnConfirmarComanda">CONFIRMAR REGISTRO</button>
+      </div>
+    </section>
+
+    <!-- 5. COMISSÕES QUINZENAIS -->
+    <section id="view-comissoes" class="view-section">
+      <div class="card">
+        <div class="card-title">COMISSÕES E FECHAMENTO DA EQUIPE (QUINZENAL)</div>
+        <div class="form-row">
+          <div class="field"><label>Colaborador</label><select id="comisColaborador"></select></div>
+          <div class="field">
+            <label>Quinzena</label>
+            <select id="comisQuinzena">
+              <option value="1">1ª Quinzena (Dia 01 a 15)</option>
+              <option value="2">2ª Quinzena (Dia 16 a 31)</option>
+            </select>
           </div>
         </div>
-      </section>
-    </main>
+        <div class="kpi-grid" id="resumoComissaoCards"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-dark" id="btnCopiarComissaoWpp">COPIAR RESUMO PARA WHATSAPP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. RELATÓRIOS & RESERVAS -->
+    <section id="view-relatorios" class="view-section">
+      <div class="card">
+        <div class="card-title">FLUXO DE CAIXA E RESERVAS DA LOJA</div>
+        <div class="kpi-grid" id="gridDreReservas"></div>
+      </div>
+    </section>
+
+    <!-- 7. CADASTROS -->
+    <section id="view-cadastros" class="view-section">
+      <div class="card">
+        <div class="card-title">CADASTRAR COLABORADOR / BARBEIRO</div>
+        <div class="form-row">
+          <div class="field"><label>Nome Completo</label><input type="text" id="cadColabNome" /></div>
+          <div class="field"><label>Cargo</label><input type="text" id="cadColabCargo" value="Barbeiro" /></div>
+          <div class="field"><label>Comissão Serviços (%)</label><input type="number" id="cadColabComis" value="50" /></div>
+        </div>
+        <button type="button" class="btn-pink" id="btnSalvarColab">+ ADICIONAR COLABORADOR</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">CADASTRAR SERVIÇO</div>
+        <div class="form-row">
+          <div class="field"><label>Nome do Serviço</label><input type="text" id="cadSrvNome" placeholder="Ex: 01 - Corte Degradê" /></div>
+          <div class="field"><label>Valor (R$)</label><input type="number" id="cadSrvValor" step="0.01" /></div>
+        </div>
+        <button type="button" class="btn-pink" id="btnSalvarSrv">+ ADICIONAR SERVIÇO</button>
+      </div>
+    </section>
+
+    <!-- 8. CENTRAL DE PENDÊNCIAS & AUDITORIA -->
+    <section id="view-ocorrencias" class="view-section">
+      <div class="card">
+        <div class="card-title">NOVA PENDÊNCIA / SOLICITAÇÃO AO COLABORADOR</div>
+        <div class="form-row">
+          <div class="field"><label>Colaborador Destinatário</label><select id="pendColab"></select></div>
+          <div class="field">
+            <label>Assunto</label>
+            <select id="pendAssunto">
+              <option value="Esclarecimento de Caixa">Esclarecimento de Caixa</option>
+              <option value="Divergência de Estoque">Divergência de Estoque</option>
+              <option value="Autorização de Retirada (Teto)">Autorização de Retirada (Teto)</option>
+              <option value="Informativo / Ciência">Informativo / Ciência</option>
+            </select>
+          </div>
+          <div class="field"><label>Valor Envolvido (R$)</label><input type="number" id="pendValor" value="0" step="0.01" /></div>
+        </div>
+        <div class="field"><label>Título / Mensagem</label><textarea id="pendMsg" rows="2" placeholder="Descreva a pendência ou teto autorizado..."></textarea></div>
+        <button type="button" class="btn-pink" id="btnCriarPendencia">ENVIAR PENDÊNCIA AO COLABORADOR</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">CENTRAL DE PENDÊNCIAS, GORJETAS & AUDITORIA</div>
+        <div id="listaPendenciasAdm" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- 9. CONTA CLIENTE (FIADO) -->
+    <section id="view-contacliente" class="view-section">
+      <div class="card">
+        <div class="card-title">CONTA CLIENTE (SALDOS PENDENTES)</div>
+        <div id="listaContaCliente" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- 10. BACKUP & CSV -->
+    <section id="view-exportacao" class="view-section">
+      <div class="card">
+        <div class="card-title">LINKS, EXPORTAÇÃO CSV E BACKUP JSON</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="btn-pink" id="btnExportarJson">BAIXAR BACKUP COMPLETO (.JSON)</button>
+          <button type="button" class="btn-dark" id="btnExportarCsv">BAIXAR REGISTROS EM CSV</button>
+          <input type="file" id="inputImportarJson" accept=".json" style="max-width:300px;" />
+        </div>
+      </div>
+    </section>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'impedidos_barbearia_v1';
-    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      caixaAberto: false,
-      fundoTroco: 0,
-      barbeiros: [{ id: 1, nome: 'Barbeiro Principal', comissao: 50 }],
-      comandas: [],
-      retiradas: [],
-      historicoCaixa: []
-    };
+  <!-- ==================== VISÃO PORTAL DA EQUIPE (PRINT 1) ==================== -->
+  <div id="modoEquipe" class="container hidden">
+    <div class="card">
+      <button type="button" class="accordion-btn" data-acc="accDiario">MEU DIÁRIO - PONTO E ANOTAÇÕES <span>▾</span></button>
+      <div id="accDiario" class="accordion-body">
+        <div class="form-row">
+          <div class="field"><label>Anotação / Ponto</label><input type="text" id="eqNota" placeholder="Ex: Entrada turno manhã, Vale transporte..." /></div>
+        </div>
+        <button type="button" class="btn-dark" style="margin-top:8px;" id="btnSalvarNotaEq">REGISTRAR NO DIÁRIO</button>
+      </div>
 
-    function salvar() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); renderizarTudo(); }
-    function formatarMoeda(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
-    function agora() { return new Date().toLocaleString('pt-BR'); }
+      <button type="button" class="accordion-btn" data-acc="accRetirada">SOLICITAR RETIRADA DE CAIXA <span>▾</span></button>
+      <div id="accRetirada" class="accordion-body">
+        <div class="form-row">
+          <div class="field"><label>Motivo da Retirada</label><input type="text" id="eqRetMotivo" placeholder="Ex: Compra de insumos, Advance..." /></div>
+          <div class="field"><label>Valor Solicitado (R$)</label><input type="number" id="eqRetValor" step="0.01" /></div>
+        </div>
+        <button type="button" class="btn-pink" style="margin-top:8px;" id="btnSolicitarRetiradaEq">ENVIAR SOLICITAÇÃO AO ADM</button>
+      </div>
 
-    setInterval(() => { document.getElementById('relogio').textContent = new Date().toLocaleTimeString('pt-BR'); }, 1000);
-    function toggleTheme() { document.body.classList.toggle('light-theme'); }
+      <button type="button" class="accordion-btn" data-acc="accPendenciasEq">MINHAS PENDÊNCIAS <span>▾</span></button>
+      <div id="accPendenciasEq" class="accordion-body">
+        <div id="listaPendenciasEquipe" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
 
-    function openTab(tabId, btn) {
-      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      btn.classList.add('active');
-    }
+      <button type="button" class="accordion-btn" data-acc="accFinanceiroEq">MEU FINANCEIRO <span>▾</span></button>
+      <div id="accFinanceiroEq" class="accordion-body">
+        <div id="resumoFinanceiroEquipe"></div>
+      </div>
 
-    function abrirCaixa() {
-      if (db.caixaAberto) return alert('O caixa já está aberto.');
-      const valor = parseFloat(document.getElementById('inputFundoTroco').value) || 0;
-      db.caixaAberto = true;
-      db.fundoTroco = valor;
-      db.historicoCaixa.unshift({ data: agora(), evento: 'Abertura de Turno', valor });
-      salvar();
-    }
+      <button type="button" class="accordion-btn" data-acc="accSinucaEq">FICHAS DE SINUCA <span>▾</span></button>
+      <div id="accSinucaEq" class="accordion-body">
+        <div class="form-row">
+          <div class="field"><label>Quantidade de Fichas (R$ 1,98 cada)</label><input type="number" id="eqQtdSinuca" value="1" min="1" /></div>
+          <div class="field"><label>Pagamento</label><select id="eqPgtoSinuca"><option value="Dinheiro">Dinheiro</option><option value="Pix Ton">Pix Ton</option></select></div>
+        </div>
+        <button type="button" class="btn-amber" style="margin-top:8px;" id="btnLancarSinucaEq">LANÇAR FICHAS DE SINUCA</button>
+      </div>
+    </div>
+  </div>
 
-    function fecharCaixa() {
-      if (!db.caixaAberto) return alert('O caixa já está fechado.');
-      const faturamento = db.comandas.filter(c => c.status === 'Concluído').reduce((s, c) => s + c.valor, 0);
-      const saidas = db.retiradas.reduce((s, r) => s + r.valor, 0);
-      const saldoFinal = db.fundoTroco + faturamento - saidas;
-      db.caixaAberto = false;
-      db.historicoCaixa.unshift({ data: agora(), evento: 'Fechamento de Turno', valor: saldoFinal
+  <script src="app.js"></script>
+</body>
+</html>

@@ -98,7 +98,6 @@
       </aside>
 
       <section id="contentArea">
-        <!-- ABA 1: OPERAÇÃO E CAIXA -->
         <div id="tab-operacao" class="tab-view">
           <div class="actions">
             <button type="button" data-kind="Abrir loja" id="btnOpenStore">Abrir Loja / Turno</button>
@@ -145,7 +144,6 @@
           </div>
         </div>
 
-        <!-- ABA 2: COMANDAS E SERVIÇOS -->
         <div id="tab-comandas" class="tab-view hidden">
           <div class="panel">
             <h2>Novo Atendimento / Comanda</h2>
@@ -177,7 +175,6 @@
           </div>
         </div>
 
-        <!-- ABA 3: RETIRADAS E COMPRAS -->
         <div id="tab-retiradas" class="tab-view hidden">
           <div class="panel">
             <h2>Registrar Compra / Retirada com Dinheiro do Caixa</h2>
@@ -206,7 +203,6 @@
           </div>
         </div>
 
-        <!-- ABA 4: PORTAL DO COLABORADOR -->
         <div id="tab-colaboradores" class="tab-view hidden">
           <div class="panel">
             <h2>Equipe & Comissões</h2>
@@ -238,7 +234,6 @@
           </div>
         </div>
 
-        <!-- ABA 5: BACKUP E RESTAURAÇÃO -->
         <div id="tab-backup" class="tab-view hidden">
           <div class="panel">
             <h2>Backup e Restauração de Dados</h2>
@@ -393,7 +388,6 @@
         if (Array.isArray(parsed.movements) || Array.isArray(parsed.barbers)) {
           state = { ...structuredClone(defaultState), ...parsed };
         } else {
-          // Suporte para formatos de backup legados
           state.rawBackup = parsed;
           if (Array.isArray(parsed.lancamentos)) state.movements = parsed.lancamentos;
           if (Array.isArray(parsed.colaboradores)) state.barbers = parsed.colaboradores;
